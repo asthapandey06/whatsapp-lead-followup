@@ -1,0 +1,13 @@
+From: NestPortal Leads <leads@nestportal.example>
+To: listings@palmcrescent.example
+Subject: New enquiry for PCR-1001
+Date: Wed, 02 Dec 2026 12:00:00 +0400
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+You have received a new enquiry on NestPortal (fictional demo data).
+
+Name: Priya Raman
+Email: priya.raman@buyer.example
+Property Reference: PCR-1001
+Message: Please send the floor plan.

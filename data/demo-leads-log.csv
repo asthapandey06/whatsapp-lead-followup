@@ -1,0 +1,20 @@
+timestamp,client_id,lead_id,event,lead_name,phone,source,property_ref,area,agent,status,detail
+2026-12-03T08:40:32.715Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,lead_created,Sara Al Mansoori,+971500000101,website,PCR-1042,Downtown,,new,
+2026-12-03T08:40:32.715Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,assigned,Sara Al Mansoori,,,,,Lena Varga,new,
+2026-12-03T08:40:32.715Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,ack_queued,Sara Al Mansoori,,,,,,new,
+2026-12-03T08:40:35.887Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,message_sent,,+971500000202,,,,,,agent: new_lead_alert
+2026-12-03T08:40:35.914Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,message_sent,,+971500000101,,,,,,lead: lead_acknowledgement
+2026-12-03T08:40:47.205Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,contacted,Sara Al Mansoori,,,,,Lena Varga,contacted,14s to contact
+2026-12-03T08:40:57.204Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,lead_created,Daniel Okafor,+971500000102,NestPortal,PCR-2087,Dubai Marina,,new,
+2026-12-03T08:40:57.204Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,assigned,Daniel Okafor,,,,,Omar Siddiq,new,
+2026-12-03T08:40:57.204Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,ack_queued,Daniel Okafor,,,,,,new,
+2026-12-03T08:40:59.613Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,message_sent,,+971500000201,,,,,,agent: new_lead_alert
+2026-12-03T08:41:02.123Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,message_sent,,+971500000102,,,,,,lead: lead_acknowledgement
+2026-12-03T08:41:15.719Z,demo-palm-crescent,b7e9b2ad-10b2-4be8-bee4-d84222afaea4,lead_created,Yusuf Rahman,+971500000103,website,PCR-3310,JVC,,new,
+2026-12-03T08:41:15.719Z,demo-palm-crescent,b7e9b2ad-10b2-4be8-bee4-d84222afaea4,assigned,Yusuf Rahman,,,,,Karan Mehta,new,
+2026-12-03T08:41:15.719Z,demo-palm-crescent,b7e9b2ad-10b2-4be8-bee4-d84222afaea4,ack_skipped_no_consent,Yusuf Rahman,,,,,,new,
+2026-12-03T08:41:19.010Z,demo-palm-crescent,b7e9b2ad-10b2-4be8-bee4-d84222afaea4,message_sent,,+971500000203,,,,,,agent: new_lead_alert
+2026-12-03T08:41:29.705Z,demo-palm-crescent,b7e9b2ad-10b2-4be8-bee4-d84222afaea4,contacted,Yusuf Rahman,,,,,Karan Mehta,contacted,14s to contact
+2026-12-03T08:41:30.911Z,demo-palm-crescent,b400dc81-5a3c-47c7-a2f6-abf4c03ac86d,duplicate,Sara Al Mansoori,+971500000101,website,,,,contacted,seen 2 times
+2026-12-03T08:41:43.105Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,escalated,Daniel Okafor,,,,,Omar Siddiq,new,not contacted after 46s
+2026-12-03T08:41:44.315Z,demo-palm-crescent,8db2a016-4d79-48a7-870c-39bbe9884db2,message_sent,,+971500000901,,,,,,manager: lead_escalation

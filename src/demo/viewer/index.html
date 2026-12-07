@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead follow-up: live demo</title>
+<style>
+  /*
+    Design notes (stage 1280x720, recorded at 1.5x = 1080p)
+    - Daylight Dubai: sea-glass haze sky fading to sand; white panels; ink text.
+    - The memorable thing: a coloured skyline of the areas the agents cover, with a pin per enquiry
+      that turns green when contacted and coral when escalated (same colours as the lead board).
+    - Sitka (serif, brochure voice) for narration; Bahnschrift condensed for clocks and numbers.
+  */
+  :root {
+    --sky-1: #e3eef0; --sky-2: #f4efe5; --ink: #17262b; --ink-2: #47585d; --mist: #7b8b8f; --rule: #dde5e4;
+    --panel: #ffffff; --brass: #a9782e; --green: #1e8e5a; --green-soft: #e3f4ea; --coral: #c8463b; --coral-soft: #fbe7e4;
+    --wa-head: #075e54; --wa-chat: #efe9df;
+    --serif: "Sitka Display", "Sitka Heading", "Sitka Text", Georgia, serif;
+    --data: Bahnschrift, "Segoe UI", sans-serif;
+    --narrow: "Bahnschrift SemiBold Condensed", "Bahnschrift Condensed", Bahnschrift, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfdcdd; }
+  body { font-family: var(--data); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  /* Fixed 1280x720 stage, scaled to fit any window (the recording uses exactly 1280x720). */
+  #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; transform-origin: 0 0;
+           background: linear-gradient(180deg, var(--sky-1) 0%, #edf1ec 55%, var(--sky-2) 100%); }
+  .num { font-family: var(--narrow); font-stretch: 75%; font-weight: 600; font-feature-settings: "tnum"; }
+
+  /* ---------- header ---------- */
+  header { position: absolute; left: 40px; right: 40px; top: 0; height: 96px; display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 34px; }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .brand b { display: block; font-size: 15px; font-weight: 600; }
+  .brand span { font-size: 12px; color: var(--mist); }
+  .say { font-family: var(--serif); font-size: 29px; line-height: 1.18; max-width: 48ch; transition: opacity .3s, transform .3s; }
+  .say.out { opacity: 0; transform: translateY(-6px); }
+
+  /* ---------- lead board ---------- */
+  .board { position: absolute; left: 40px; top: 100px; width: 468px; height: 432px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px 10px; box-shadow: 0 10px 30px rgba(23,38,43,.08); display: flex; flex-direction: column; }
+  .board-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .board-top h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; }
+  .board-top span { font-size: 13px; color: var(--mist); }
+  .cols, .row { display: grid; grid-template-columns: 1.45fr .95fr 1.32fr 62px; gap: 10px; align-items: center; }
+  .cols { padding: 9px 0 4px; font-size: 12px; color: var(--mist); }
+  .cols span:last-child { text-align: right; }
+  .row { padding: 12px 0; border-top: 1px solid var(--rule); min-height: 80px; }
+  .rows .row:first-child { border-top: 0; }
+  .lead-name { font-size: 17px; font-weight: 600; }
+  .lead-src { font-size: 12.5px; color: var(--mist); margin-top: 3px; }
+  .agent { font-size: 14px; }
+  .agent small { display: block; font-size: 12px; color: var(--mist); margin-top: 3px; }
+  .status { perspective: 300px; }
+  .flap { display: inline-block; padding: 6px 9px; border-radius: 5px; font-size: 13.5px; font-weight: 600; background: #eef2f1; color: var(--ink-2); transform-origin: 50% 0; }
+  .flap.flip { animation: flip .5s cubic-bezier(.3,.7,.3,1); }
+  @keyframes flip { from { transform: rotateX(90deg); } to { transform: none; } }
+  .flap.replied { background: var(--green-soft); color: var(--green); }
+  .flap.done { background: var(--green); color: #fff; }
+  .flap.wait { background: #f8eedc; color: #8a5f1f; }
+  .flap.hot { background: var(--coral); color: #fff; }
+  .flap small { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; margin-top: 2px; }
+  .clock { text-align: right; font-size: 34px; line-height: 1; color: var(--brass); }
+  .clock.done { color: var(--green); } .clock.hot { color: var(--coral); }
+  .clock small { display: block; font-family: var(--data); font-stretch: 100%; font-size: 11px; font-weight: 400; color: var(--mist); margin-top: 4px; }
+  .board-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--mist); }
+
+  /* ---------- phones ---------- */
+  .phones { position: absolute; left: 538px; right: 40px; top: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .who { height: 36px; font-size: 12.5px; color: var(--mist); }
+  .who b { display: block; color: var(--ink); font-size: 14.5px; font-weight: 600; margin-top: 1px; }
+  .phone { height: 396px; border-radius: 28px; padding: 7px; background: #1d2a2e; box-shadow: 0 16px 34px rgba(23,38,43,.22); }
+  .screen { height: 100%; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; background: var(--wa-chat); }
+  .wa-head { background: var(--wa-head); color: #fff; padding: 11px 11px 9px; display: flex; align-items: center; gap: 8px; font-family: "Segoe UI", sans-serif; }
+  .wa-head .av { width: 28px; height: 28px; border-radius: 50%; background: #e8f3ef; display: grid; place-items: center; flex: none; }
+  .wa-head b { font-size: 13px; display: block; font-weight: 600; }
+  .wa-head span { font-size: 10.5px; opacity: .8; }
+  .chat { flex: 1; padding: 10px 9px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; font-family: "Segoe UI", sans-serif; color: #111b21; }
+  .bubble { align-self: flex-start; max-width: 95%; background: #fff; border-radius: 3px 10px 10px 10px; padding: 7px 9px 4px; font-size: 12.5px; line-height: 1.36; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+  .bubble.alert { box-shadow: inset 3px 0 0 var(--coral), 0 1px .5px rgba(11,20,26,.13); }
+  .bubble .meta { text-align: right; font-size: 10px; color: #667781; margin-top: 2px; }
+  .bubble .meta i { font-style: normal; color: #53bdeb; }
+  .tap { display: block; margin: 7px -9px 0; padding: 7px 9px 3px; border-top: 1px solid #e9edef; text-align: center; color: #027eb5; font-weight: 600; font-size: 12.5px; }
+  .tap.done { color: #0a7d4f; }
+  .note { align-self: center; max-width: 96%; text-align: center; font-size: 11px; line-height: 1.35; padding: 5px 8px; border-radius: 7px; background: #fff5c4; color: #54656f; }
+  .empty { margin: auto; text-align: center; font-size: 12px; color: #8696a0; }
+
+  /* ---------- skyline strip with lead pins ---------- */
+  .city { position: absolute; left: 0; right: 0; bottom: 0; height: 172px; }
+  .pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; animation: drop .55s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
+  @keyframes drop { from { transform: translate(-50%, -160%); opacity: 0; } to { transform: translate(-50%, -100%); opacity: 1; } }
+  .pin .tag { background: #fff; border: 2px solid var(--brass); border-radius: 8px; padding: 4px 9px; font-size: 12px; line-height: 1.25; white-space: nowrap; box-shadow: 0 6px 14px rgba(23,38,43,.18); }
+  .pin .tag b { display: block; font-size: 13px; }
+  .pin .stem { width: 2px; height: 14px; background: var(--brass); }
+  .pin .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 4px rgba(169,120,46,.22); }
+  .pin.done .tag { border-color: var(--green); } .pin.done .stem, .pin.done .dot { background: var(--green); }
+  .pin.done .dot { box-shadow: 0 0 0 4px rgba(30,142,90,.2); }
+  .pin.hot .tag { border-color: var(--coral); background: var(--coral-soft); } .pin.hot .stem, .pin.hot .dot { background: var(--coral); }
+  .pin.hot .dot { box-shadow: 0 0 0 5px rgba(200,70,59,.25); }
+
+  /* ---------- full-screen moments ---------- */
+  .scene { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky-1) 0%, #edf1ec 50%, var(--sky-2) 100%); padding: 150px 96px 0; opacity: 0; pointer-events: none; transition: opacity .7s; z-index: 5; }
+  .scene.on { opacity: 1; }
+  .scene h1 { font-family: var(--serif); font-weight: 400; font-size: 74px; line-height: 1.04; margin: 0 0 16px; max-width: 19ch; }
+  .scene p { font-size: 19px; color: var(--ink-2); margin: 0; max-width: 56ch; line-height: 1.42; }
+  .scene .big-city { position: absolute; left: 0; bottom: 0; width: 1280px; height: 300px; }
+  /* closing screen: how to reach Astha, big enough to read and type from a paused video */
+  .contact { display: flex; gap: 18px; margin-top: 30px; }
+  .contact div { background: #fff; border: 1px solid var(--rule); border-left: 4px solid var(--brass); border-radius: 8px; padding: 12px 18px 13px; box-shadow: 0 10px 24px rgba(23,38,43,.08); }
+  .contact span { display: block; font-size: 13px; color: var(--mist); margin-bottom: 3px; }
+  .contact b { font-size: 24px; font-weight: 600; color: var(--ink); letter-spacing: .1px; }
+  .scene .fine { position: absolute; top: 48px; left: 96px; font-size: 12.5px; color: var(--mist); }
+  .route { display: flex; margin-top: 34px; max-width: 760px; }
+  .route div { flex: 1; position: relative; padding-top: 20px; font-size: 15px; font-weight: 600; }
+  .route div::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--brass); opacity: .45; }
+  .route div::after { content: ""; position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-1); border: 2px solid var(--brass); }
+  .route div:last-child::before { display: none; }
+
+  /* summary slip */
+  .slip-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(23,38,43,.38); opacity: 0; transition: opacity .5s; z-index: 4; pointer-events: none; }
+  .slip-wrap.on { opacity: 1; }
+  .slip { width: 560px; background: #fffdf8; padding: 28px 36px 24px; border-radius: 4px; box-shadow: 0 30px 60px rgba(23,38,43,.35); transform: translateY(30px); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .slip-wrap.on .slip { transform: none; }
+  .slip h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 0 0 4px; }
+  .slip .sub { font-size: 13px; color: var(--mist); margin-bottom: 16px; }
+  .line { display: flex; align-items: baseline; gap: 8px; font-size: 16px; padding: 6px 0; }
+  .line .dots { flex: 1; border-bottom: 2px dotted #cdbf9f; transform: translateY(-4px); }
+  .line b { font-family: var(--narrow); font-stretch: 75%; font-size: 26px; font-weight: 600; font-feature-settings: "tnum"; }
+  .line.hot b { color: var(--coral); } .line.ok b { color: var(--green); }
+  .agents { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e6dcc6; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 16px; font-size: 13.5px; color: var(--ink-2); }
+  .agents b { display: block; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="mark" viewBox="0 0 40 40">
+        <path d="M27 6a14 14 0 1 0 0 28 11 11 0 1 1 0-28z" fill="none" stroke="#a9782e" stroke-width="2.4"/>
+        <path d="M22 33V17l2-3 2 3v16M25 14V8" fill="none" stroke="#17262b" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <pattern id="win-glass" width="7" height="9" patternUnits="userSpaceOnUse"><rect x="1.5" y="2" width="4" height="5" fill="#eaf4f5" opacity=".55"/></pattern>
+      <pattern id="win-stone" width="8" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2.5" width="4" height="5" fill="#7f6a48" opacity=".35"/></pattern>
+      <pattern id="win-dark" width="7" height="9" patternUnits="userSpaceOnUse"><rect x="1.5" y="2" width="4" height="5" fill="#d9eef2" opacity=".45"/></pattern>
+      <linearGradient id="glass-a" x1="0" x2="1"><stop offset="0" stop-color="#8fb4bb"/><stop offset="1" stop-color="#6f98a1"/></linearGradient>
+      <linearGradient id="glass-b" x1="0" x2="1"><stop offset="0" stop-color="#a9c8cc"/><stop offset="1" stop-color="#86aab1"/></linearGradient>
+      <linearGradient id="glass-c" x1="0" x2="1"><stop offset="0" stop-color="#5f8790"/><stop offset="1" stop-color="#4b717a"/></linearGradient>
+      <linearGradient id="stone" x1="0" x2="1"><stop offset="0" stop-color="#e2cfab"/><stop offset="1" stop-color="#cfb68b"/></linearGradient>
+      <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc8cf"/><stop offset="1" stop-color="#7fb3bd"/></linearGradient>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <svg width="40" height="40"><use href="#mark"/></svg>
+      <div><b>Palm Crescent Realty</b><span>Lead follow-up, live demo</span></div>
+    </div>
+    <div class="say" id="say">Every new enquiry, followed up automatically.</div>
+  </header>
+
+  <section class="board">
+    <div class="board-top"><h2>Today's enquiries</h2><span id="clockNow"></span></div>
+    <div class="cols"><span>Enquiry</span><span>Agent</span><span>Status</span><span>Waiting</span></div>
+    <div class="rows" id="rows"></div>
+    <div class="board-foot">Waiting time runs from the enquiry until an agent marks it contacted.</div>
+  </section>
+
+  <section class="phones">
+    <div><div class="who" id="who-lead">Buyer's WhatsApp</div><div class="phone"><div class="screen">
+      <div class="wa-head"><div class="av"><svg width="20" height="20"><use href="#mark"/></svg></div><div><b>Palm Crescent Realty</b><span>Business account</span></div></div>
+      <div class="chat" id="chat-lead"><div class="empty">Waiting for an enquiry</div></div></div></div></div>
+    <div><div class="who" id="who-agent">Agent's WhatsApp</div><div class="phone"><div class="screen">
+      <div class="wa-head"><div class="av"><svg width="20" height="20"><use href="#mark"/></svg></div><div><b>Palm Crescent Leads</b><span>New-lead alerts</span></div></div>
+      <div class="chat" id="chat-agent"><div class="empty">No alerts yet</div></div></div></div></div>
+    <div><div class="who" id="who-manager">Manager's WhatsApp</div><div class="phone"><div class="screen">
+      <div class="wa-head"><div class="av"><svg width="20" height="20"><use href="#mark"/></svg></div><div><b>Palm Crescent Leads</b><span>Escalations</span></div></div>
+      <div class="chat" id="chat-manager"><div class="empty">Nothing needs you yet</div></div></div></div></div>
+  </section>
+
+  <section class="city" id="city"></section>
+
+  <section class="scene on" id="scene-intro">
+    <span class="fine">Demo with a fictional brokerage, people and numbers</span>
+    <h1>No enquiry left waiting.</h1>
+    <p>WhatsApp follow-up for real-estate brokerages: an instant reply to every buyer, the right agent alerted, and the manager told if nobody calls.</p>
+    <div class="route"><div>Buyer gets a reply</div><div>Agent is alerted</div><div>Manager steps in</div><div>Daily summary</div></div>
+    <div class="big-city" id="city-intro"></div>
+  </section>
+
+  <section class="scene" id="scene-outro">
+    <h1>Thank you.</h1>
+    <p>Every enquiry answered in seconds. Set up in about a week, with a 14-day pilot on your own leads.</p>
+    <div class="contact">
+      <div><span>Email me</span><b>astha.61097@gmail.com</b></div>
+      <div><span>See my work</span><b>asthapandey06.github.io</b></div>
+    </div>
+    <div class="big-city" id="city-outro"></div>
+  </section>
+
+  <div class="slip-wrap" id="slip"><div class="slip">
+    <h2>Daily summary</h2>
+    <div class="sub" id="slipSub">Emailed to the manager each evening</div>
+    <div id="slipLines"></div>
+    <div class="agents" id="slipAgents"></div>
+  </div></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const first = (n) => String(n).split(" ")[0];
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+/* ---------- fit the 1280x720 stage to the window ---------- */
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  const st = $("stage");
+  st.style.transform = `scale(${k})`;
+  st.style.left = `${(innerWidth - 1280 * k) / 2}px`;
+  st.style.top = `${(innerHeight - 720 * k) / 2}px`;
+}
+addEventListener("resize", fit); fit();
+
+/* ---------- the city: districts the agents cover ---------- */
+// The building each district's pins stand on, in skyline (SVG) units: x = centre of its roof,
+// top = y of the highest point of that roof (ground is y=200). Chosen low enough that a pin standing
+// on the roof never reaches the panels above the skyline.
+const DISTRICTS = {
+  "Dubai Marina": { x: 233, top: 82 },   // dark glass tower, flat roof
+  "JLT": { x: 371, top: 108 },
+  "Downtown": { x: 615, top: 73 },       // rounded tower next to the supertall
+  "Business Bay": { x: 870, top: 94 },
+  "JVC": { x: 1086, top: 158 },          // villa roof ridge
+};
+function tower(x, w, h, fill, win, top = "flat") {
+  const y = 200 - h;
+  let roof = "";
+  if (top === "round") roof = `<path d="M${x} ${y} q${w / 2} -${w / 2} ${w} 0z" fill="${fill}"/>`;
+  if (top === "slant") roof = `<path d="M${x} ${y} L${x + w} ${y - w * .6} V${y}z" fill="${fill}"/>`;
+  if (top === "spire") roof = `<rect x="${x + w / 2 - 1.2}" y="${y - 22}" width="2.4" height="22" fill="#4b717a"/>`;
+  return roof + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${win})"/>`;
+}
+function burj(cx) {
+  const tiers = [[46, 0, 70], [34, 70, 120], [24, 120, 158], [14, 158, 184], [6, 184, 204]];
+  let s = "";
+  for (const [w, from, to] of tiers) s += `<rect x="${cx - w / 2}" y="${200 - to}" width="${w}" height="${to - from}" fill="url(#glass-c)"/><rect x="${cx - w / 2}" y="${200 - to}" width="${w}" height="${to - from}" fill="url(#win-dark)"/>`;
+  return s + `<rect x="${cx - 1}" y="-24" width="2" height="30" fill="#4b717a"/>`;
+}
+function villa(x, w, wall = "#f3e6cf") {
+  return `<rect x="${x}" y="174" width="${w}" height="26" fill="${wall}"/>
+    <path d="M${x - 3} 174 L${x + w / 2} 158 L${x + w + 3} 174z" fill="#b97a5a"/>
+    <rect x="${x + w / 2 - 4}" y="186" width="8" height="14" fill="#8b6a4a"/>
+    <rect x="${x + 5}" y="180" width="7" height="6" fill="#9cc8cf"/><rect x="${x + w - 12}" y="180" width="7" height="6" fill="#9cc8cf"/>`;
+}
+function palm(x, h = 34) {
+  return `<path d="M${x} 200 q2 -${h / 2} 0 -${h}" stroke="#8a6a44" stroke-width="2.2" fill="none"/>
+    <path d="M${x} ${200 - h} q-12 -4 -18 6 M${x} ${200 - h} q12 -4 18 6 M${x} ${200 - h} q-6 -10 -14 -8 M${x} ${200 - h} q6 -10 14 -8" stroke="#4f8a5e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+}
+function saleSign(x, text) {
+  return `<rect x="${x}" y="176" width="2" height="24" fill="#6b5a44"/><rect x="${x - 19}" y="166" width="42" height="15" rx="2" fill="#fff" stroke="#a9782e" stroke-width="1.5"/>
+    <text x="${x + 2}" y="177" font-family="Bahnschrift, sans-serif" font-size="8.5" font-weight="700" text-anchor="middle" fill="#a9782e">${text}</text>`;
+}
+function citySvg() {
+  let s = "";
+  s += `<rect x="0" y="188" width="300" height="12" fill="url(#water)"/><path d="M40 190 h34 l-6 5 h-24z" fill="#fff"/><path d="M57 190 v-12 l9 12z" fill="#fff" opacity=".9"/>`;
+  // Dubai Marina + JLT
+  s += tower(30, 22, 120, "url(#glass-b)", "win-glass", "round") + tower(58, 26, 150, "url(#glass-a)", "win-glass", "round") +
+       tower(92, 20, 108, "url(#glass-b)", "win-glass") + tower(118, 30, 132, "url(#glass-c)", "win-dark", "slant") +
+       tower(155, 28, 176, "url(#glass-a)", "win-glass", "round") + tower(190, 22, 140, "url(#glass-b)", "win-glass", "spire") +
+       tower(218, 30, 118, "url(#glass-c)", "win-dark") + tower(255, 24, 96, "url(#glass-b)", "win-glass");
+  s += tower(300, 24, 104, "url(#glass-a)", "win-glass") + tower(328, 26, 120, "url(#glass-b)", "win-glass", "slant") + tower(360, 22, 92, "url(#glass-c)", "win-dark");
+  // Downtown
+  s += tower(450, 30, 96, "url(#stone)", "win-stone") + tower(486, 26, 128, "url(#glass-b)", "win-glass", "slant") +
+       burj(560) + tower(600, 30, 112, "url(#glass-a)", "win-glass", "round") + tower(636, 34, 84, "url(#stone)", "win-stone") + tower(676, 24, 104, "url(#glass-b)", "win-glass");
+  // Business Bay
+  s += tower(730, 34, 124, "url(#glass-c)", "win-dark") + `<path d="M772 200 V70 q40 50 34 130z" fill="url(#glass-a)"/><path d="M772 200 V70 q40 50 34 130z" fill="url(#win-glass)"/>` +
+       tower(816, 30, 150, "url(#glass-b)", "win-glass", "spire") + tower(852, 36, 106, "url(#glass-a)", "win-glass") + tower(894, 26, 84, "url(#stone)", "win-stone");
+  // JVC
+  s += tower(950, 46, 64, "url(#stone)", "win-stone") + tower(1002, 40, 86, "url(#stone)", "win-stone") + palm(1052) +
+       villa(1066, 40) + villa(1116, 40, "#efe0c4") + palm(1166, 30) + villa(1180, 40) + palm(1232, 28) + saleSign(1258, "FOR SALE");
+  s += `<rect x="0" y="199" width="1280" height="3" fill="#cdbf9f"/>`;
+  return `<svg viewBox="0 -30 1280 232" preserveAspectRatio="xMidYMax meet" width="100%" height="100%">${s}</svg>`;
+}
+$("city").innerHTML = citySvg();
+$("city-intro").innerHTML = citySvg();
+$("city-outro").innerHTML = citySvg();
+
+/* pins: one per enquiry, standing on its district */
+// The skyline strip is 1280x172 and the drawing keeps its proportions (meet), so it is scaled and centred.
+const CITY_H = 172, SVG_W = 1280, SVG_H = 232;
+const CITY_K = CITY_H / SVG_H, CITY_X0 = (1280 - SVG_W * CITY_K) / 2;
+function pinFor(l) {
+  const d = DISTRICTS[l.area] || DISTRICTS["JVC"];
+  if (!l.pin) {
+    l.pin = document.createElement("div");
+    const stacked = [...leads.values()].filter((o) => o !== l && o.pin && (o.area || "JVC") === (l.area || "JVC")).length;
+    // Pin's dot (10px) sits exactly on the roof: anchor = roof y + dot radius. Extra pins in the same area
+    // stand on the neighbouring roofline, offset sideways.
+    l.pin.style.left = `${CITY_X0 + d.x * CITY_K + stacked * 92}px`;
+    l.pin.style.top = `${720 - CITY_H + (d.top + 30) * CITY_K + 5}px`;
+    $("stage").appendChild(l.pin);
+  }
+  l.pin.className = "pin " + (l.kind === "done" ? "done" : l.kind === "hot" ? "hot" : "");
+  l.pin.innerHTML = `<div class="tag"><b>${esc(first(l.name))}</b>${esc(l.ref || l.area || "")}</div><div class="stem"></div><div class="dot"></div>`;
+}
+
+/* ---------- narration (captions) ---------- */
+const CAPTIONS = [
+  [/^1\)/, "A buyer asks about a Downtown apartment on the website."],
+  [/calls Sara/, "Lena calls Sara and taps once to mark her contacted."],
+  [/^2\)/, "A portal enquiry arrives by email and is read automatically."],
+  [/^3\)/, "This JVC buyer didn't agree to WhatsApp, so the agent calls instead."],
+  [/calls Yusuf/, "Karan calls Yusuf and marks him contacted."],
+  [/submits the form again/, "Sara enquires again. Same buyer, so nothing is sent twice."],
+  [/keeps failing/, "If a WhatsApp message can't be delivered, the manager is emailed."],
+  [/Nobody follows up/, "Nobody has called Daniel. The clock is running."],
+  [/^End of day/, "At the end of the day, the manager gets the numbers."],
+];
+function say(text) {
+  const el = $("say");
+  el.classList.add("out");
+  setTimeout(() => { el.textContent = text; el.classList.remove("out"); }, 300);
+}
+
+/* ---------- lead board ---------- */
+const leads = new Map();
+function render(name, flip = false) {
+  const l = leads.get(name);
+  if (!l.el) {
+    l.el = document.createElement("div");
+    l.el.className = "row";
+    l.el.innerHTML = `<div><div class="lead-name"></div><div class="lead-src"></div></div><div class="agent"></div><div class="status"><span class="flap"></span></div><div class="clock num"></div>`;
+    $("rows").appendChild(l.el);
+  }
+  l.el.querySelector(".lead-name").textContent = name;
+  l.el.querySelector(".lead-src").textContent = [l.source, l.area].filter(Boolean).join(", ") + (l.repeat ? `, asked ${l.repeat + 1}×` : "");
+  l.el.querySelector(".agent").innerHTML = l.agent ? `${esc(l.agent)}<small>${esc(l.agentNote || "")}</small>` : "";
+  const f = l.el.querySelector(".flap");
+  f.className = "flap " + l.kind + (flip ? " flip" : "");
+  f.innerHTML = esc(l.status) + (l.statusNote ? `<small>${esc(l.statusNote)}</small>` : "");
+  if (flip) setTimeout(() => f.classList.remove("flip"), 520);
+  pinFor(l);
+}
+function setStatus(name, kind, status, note) {
+  const l = leads.get(name); if (!l) return;
+  if (l.kind === kind && l.status === status && l.statusNote === note) return;
+  Object.assign(l, { kind, status, statusNote: note });
+  render(name, true);
+}
+function tickClocks() {
+  const now = Date.now();
+  $("clockNow").textContent = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  for (const [, l] of leads) {
+    const c = l.el?.querySelector(".clock"); if (!c) continue;
+    if (l.contactedAt) { c.className = "clock num done"; c.innerHTML = `${mmss(l.contactedAt - l.at)}<small>to contact</small>`; }
+    else if (l.escalatedAt) { c.className = "clock num hot"; c.innerHTML = `${mmss(now - l.at)}<small>escalated</small>`; }
+    else if (l.alertAt) { c.className = "clock num"; c.innerHTML = `${mmss(l.alertAt - now)}<small>until alert</small>`; }
+    else { c.className = "clock num"; c.innerHTML = `${mmss(now - l.at)}<small>waiting</small>`; }
+  }
+}
+setInterval(tickClocks, 200);
+
+/* ---------- phones ---------- */
+const chats = { lead: new Map(), agent: new Map(), manager: new Map() };
+const current = {};
+const whoLabel = { lead: "Buyer", agent: "Agent", manager: "Manager" };
+function show(role, person) {
+  if (current[role] === person) return;
+  current[role] = person;
+  $("who-" + role).innerHTML = `${whoLabel[role]}<b>${esc(person)}</b>`;
+  const box = $("chat-" + role); box.innerHTML = "";
+  for (const el of chats[role].get(person) ?? []) box.appendChild(el);
+}
+function add(role, person, el) {
+  if (!chats[role].has(person)) chats[role].set(person, []);
+  chats[role].get(person).push(el);
+  if (current[role] !== person) show(role, person); else $("chat-" + role).appendChild(el);
+}
+function bubble(text, at, opts = {}) {
+  const el = document.createElement("div");
+  el.className = "bubble" + (opts.alert ? " alert" : "");
+  const m = text.match(/^(.*?)(https?:\/\/\S+)\s*$/s);
+  const body = m ? m[1].replace(/,?\s*then tap to mark contacted:?\s*$/i, ".").replace(/[:\s]+$/, "") : text;
+  el.innerHTML = esc(body) + `<div class="meta">${hhmm(at)} <i>✓✓</i></div>` + (m ? `<span class="tap" data-lead="${esc(opts.lead || "")}">Mark as contacted</span>` : "");
+  return el;
+}
+function note(text) { const el = document.createElement("div"); el.className = "note"; el.textContent = text; return el; }
+
+/* ---------- events from the demo ---------- */
+function onLog(e) {
+  const m = e.message;
+  if (e.tag === "DEMO") { for (const [re, text] of CAPTIONS) if (re.test(m)) return say(text); return; }
+  if (e.tag === "LEAD") {
+    const name = m.split(" (")[0];
+    const source = (m.match(/ via ([^,]+)/) || [])[1] || "";
+    const ref = (m.match(/property ([A-Z0-9-]+)/) || [])[1] || "";
+    const area = (m.match(/,\s*([^,]+?)\s+WhatsApp consent/) || [])[1] || "";
+    const consent = /consent: yes/.test(m);
+    leads.set(name, { name, at: e.at, source: source === "website" ? "Website form" : `${source} email`, ref, area, consent, kind: "quiet", status: "New enquiry" });
+    render(name, true); tickClocks();
+    show("lead", name);
+    if (!consent) { add("lead", name, note(`${first(name)} didn't opt in to WhatsApp, so no message is sent.`)); setStatus(name, "quiet", "No WhatsApp", "agent will call"); }
+    return;
+  }
+  if (e.tag === "ASSIGN") {
+    const agent = m.replace(/^→\s*/, "").split(" (")[0];
+    const last = [...leads.keys()].pop();
+    if (last) { Object.assign(leads.get(last), { agent, agentNote: "assigned" }); render(last); }
+    return;
+  }
+  if (e.tag === "RETRY") {
+    const who = (m.match(/WhatsApp to (?:lead )?(.+?) failed/) || [])[1];
+    if (who && leads.has(who)) { setStatus(who, "wait", "Retrying", "network hiccup"); add("lead", who, note("Network hiccup, retrying automatically")); }
+    return;
+  }
+  if (e.tag === "FAILED") {
+    const who = (m.match(/WhatsApp to (?:lead )?(.+?) \(/) || [])[1];
+    if (who && leads.has(who)) setStatus(who, "hot", "Not delivered", "manager emailed");
+    return;
+  }
+  if (e.tag === "DUPLICATE") {
+    const name = m.split(" (")[0];
+    const l = leads.get(name); if (!l) return;
+    l.repeat = (l.repeat || 0) + 1; render(name, true);
+    show("lead", name); add("lead", name, note(`${first(name)} enquired again. Same buyer, no second message.`));
+    return;
+  }
+  if (e.tag === "CONTACTED") {
+    const mm = m.match(/^(.+?) marked (.+?) as contacted after (.+)$/); if (!mm) return;
+    const l = leads.get(mm[2]); if (!l) return;
+    l.contactedAt = e.at; l.alertAt = null;
+    setStatus(mm[2], "done", "Contacted", `by ${first(mm[1])}`);
+    show("agent", mm[1]);
+    document.querySelectorAll(`.tap[data-lead="${CSS.escape(mm[2])}"]`).forEach((t) => { t.classList.add("done"); t.textContent = "✓ Marked contacted"; });
+    tickClocks();
+    return;
+  }
+  if (e.tag === "ESCALATE") {
+    const name = m.split(" (")[0];
+    const l = leads.get(name); if (!l) return;
+    l.escalatedAt = e.at; l.alertAt = null;
+    setStatus(name, "hot", "Escalated", "manager alerted");
+    tickClocks();
+  }
+}
+function onWhatsApp(e) {
+  if (e.recipientType === "lead") {
+    add("lead", e.recipientName, bubble(e.text, e.at));
+    const l = leads.get(e.recipientName);
+    if (l && !l.contactedAt) setStatus(e.recipientName, "replied", "Replied", `on WhatsApp in ${((e.at - l.at) / 1000).toFixed(1)}s`);
+  } else if (e.recipientType === "agent") {
+    const lead = (e.text.match(/^New lead: (.+?) \(/) || [])[1] || "";
+    add("agent", e.recipientName, bubble(e.text, e.at, { lead }));
+    const l = leads.get(lead); if (l) { l.agentNote = "alerted"; render(lead); }
+  } else if (e.recipientType === "manager") {
+    add("manager", e.recipientName, bubble(e.text, e.at, { alert: true }));
+  }
+}
+function onTimer(e) {
+  const waiting = [...leads.entries()].find(([, l]) => !l.contactedAt && !l.escalatedAt && l.consent);
+  if (!waiting) return;
+  waiting[1].alertAt = e.endsAt;
+  setStatus(waiting[0], "wait", "No call yet", "timer running");
+  tickClocks();
+}
+const fmtMin = (m) => m == null ? "–" : m < 1 ? `${Math.round(m * 60)}s` : `${Math.round(m * 10) / 10} min`;
+function onSummary(s) {
+  const d = new Date(s.date + "T12:00:00");
+  $("slipSub").textContent = `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, emailed to the manager each evening`;
+  const lines = [["", "New enquiries", s.newLeads], ["ok", "Contacted by an agent", `${s.contacted} of ${s.newLeads}`], ["ok", "Average time to contact", fmtMin(s.averageMinutesToContact)], ["hot", "Escalated to manager", s.escalations], ["", "Repeat enquiries merged", s.repeatEnquiries]];
+  $("slipLines").innerHTML = lines.map(([k, l, v]) => `<div class="line ${k}"><span>${esc(l)}</span><span class="dots"></span><b>${esc(v)}</b></div>`).join("");
+  $("slipAgents").innerHTML = s.byAgent.map((a) => `<div><b>${esc(a.agent)}</b>${a.contacted} of ${a.leads} contacted</div>`).join("");
+  $("slip").classList.add("on");
+}
+function onPhase(p) {
+  $("scene-intro").classList.toggle("on", p.name === "intro");
+  if (p.name === "outro") { $("slip").classList.remove("on"); $("scene-outro").classList.add("on"); }
+}
+
+tickClocks();
+const es = new EventSource("/events");
+es.addEventListener("log", (m) => onLog(JSON.parse(m.data)));
+es.addEventListener("whatsapp", (m) => onWhatsApp(JSON.parse(m.data)));
+es.addEventListener("timer", (m) => onTimer(JSON.parse(m.data)));
+es.addEventListener("summary", (m) => onSummary(JSON.parse(m.data)));
+es.addEventListener("phase", (m) => onPhase(JSON.parse(m.data)));
+es.addEventListener("open", () => { window.viewerReady = true; });
+</script>
+</body>
+</html>

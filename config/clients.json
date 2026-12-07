@@ -1,0 +1,71 @@
+{
+  "clients": [
+    {
+      "id": "demo-palm-crescent",
+      "name": "Palm Crescent Realty (demo)",
+      "timezone": "Asia/Dubai",
+      "webhookSecretEnv": "DEMO_WEBHOOK_SECRET",
+      "officeHours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "19:00"
+      },
+      "escalationMinutes": 15,
+      "dedupeWindowMinutes": 1440,
+      "dailySummaryAt": "19:30",
+      "assignment": { "strategy": "area" },
+      "portalSenders": {
+        "leads@nestportal.example": "NestPortal",
+        "enquiries@desertkeys.example": "DesertKeys"
+      },
+      "manager": {
+        "name": "Rania Haddad",
+        "phone": "+971500000901",
+        "email": "rania.manager@palmcrescent.example"
+      },
+      "agents": [
+        {
+          "id": "agent-omar",
+          "name": "Omar Siddiq",
+          "phone": "+971500000201",
+          "email": "omar@palmcrescent.example",
+          "areas": ["Dubai Marina", "JLT"],
+          "active": true
+        },
+        {
+          "id": "agent-lena",
+          "name": "Lena Varga",
+          "phone": "+971500000202",
+          "email": "lena@palmcrescent.example",
+          "areas": ["Downtown", "Business Bay"],
+          "active": true
+        },
+        {
+          "id": "agent-karan",
+          "name": "Karan Mehta",
+          "phone": "+971500000203",
+          "email": "karan@palmcrescent.example",
+          "areas": ["JVC", "Arjan"],
+          "active": true
+        }
+      ],
+      "templates": {
+        "leadAck": {
+          "name": "lead_acknowledgement",
+          "language": "en",
+          "preview": "Hi {{1}}, thanks for your enquiry with {{2}}. {{3}} will contact you shortly. Reply STOP to opt out."
+        },
+        "agentAlert": {
+          "name": "new_lead_alert",
+          "language": "en",
+          "preview": "New lead: {{1}} ({{2}}) via {{3}}, property {{4}}. Call now, then tap to mark contacted: {{5}}"
+        },
+        "managerEscalation": {
+          "name": "lead_escalation",
+          "language": "en",
+          "preview": "Not contacted after {{1}}: {{2}} ({{3}}), assigned to {{4}}. Please follow up."
+        }
+      }
+    }
+  ]
+}

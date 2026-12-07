@@ -1,0 +1,46 @@
+{
+  "name": "whatsapp-lead-followup-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo: every new real-estate enquiry gets a WhatsApp acknowledgement, an assigned agent, and a manager escalation if nobody follows up.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').copyFileSync('src/db/schema.sql','dist/db/schema.sql')\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "tsx src/demo/runDemo.ts",
+    "demo:failure": "tsx src/demo/runDemo.ts --with-failure",
+    "demo:narrated": "tsx src/demo/runDemo.ts --narrate",
+    "demo:video": "tsx src/demo/recordVideo.ts",
+    "ingest:email": "tsx src/cli/ingestEmail.ts",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
+  },
+  "dependencies": {
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "ioredis": "^5.4.2",
+    "libphonenumber-js": "^1.11.17",
+    "luxon": "^3.5.0",
+    "mailparser": "^3.7.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/luxon": "^3.4.2",
+    "@types/mailparser": "^3.4.5",
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "playwright": "^1.65.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  }
+}
