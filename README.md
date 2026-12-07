@@ -1,4 +1,4 @@
-# WhatsApp lead follow-up: demo
+# WhatsApp lead follow-up
 
 A working demo of a small service for real-estate brokerages (3–15 agents):
 
@@ -18,7 +18,6 @@ Everything in this repo uses **invented data only**: fictional brokerage, agents
 You need **Node.js 20+** and **Docker Desktop**.
 
 ```powershell
-cd D:\Astha\projects\freelance\whatsapp-lead-followup-demo
 npm install
 Copy-Item .env.example .env
 ```
@@ -36,41 +35,6 @@ Check that the code works (no Docker needed for this):
 ```powershell
 npm test
 ```
-
-## Run the demo (for the 90-second screen recording)
-
-```powershell
-npm run demo
-```
-
-It boots the app, fires the leads below, and exits after about 45 seconds:
-
-| Time | What happens | What it shows |
-|---|---|---|
-| 0s | **Sara** fills in the website form (Downtown, WhatsApp box ticked) | Lead saved → assigned to **Lena** (Downtown agent) → WhatsApp ack to Sara → WhatsApp alert to Lena with the link |
-| 3s | **Daniel**'s enquiry arrives as a **NestPortal email** | The email is parsed automatically. His first WhatsApp attempt fails and is **retried** 2s later |
-| 8s | **Yusuf** fills in the form but **did not tick** the WhatsApp box | **No** WhatsApp to Yusuf (consent rule); Karan is still alerted to call him |
-| 10s | Sara submits again with a different phone format | **De-duplicated**: no second lead, no extra messages |
-| 13s | Lena taps "Mark as contacted" for Sara | Sara is closed; no escalation for her |
-| 15s | Karan taps "Mark as contacted" for Yusuf | Same |
-| ~33s | Nobody contacted Daniel | **Escalation**: manager Rania gets a WhatsApp alert |
-| ~35s | `GET /summary` | New leads, average time to contact, escalations, per-agent numbers |
-
-The escalation timer is shortened to **30 seconds** for the demo (15 minutes in real use).
-
-With a voiceover paced to the screen: your own recorded clips from `voiceover/`, or Windows' built-in voice for any missing ones (see [voiceover/SCRIPT.md](voiceover/SCRIPT.md) and [RECORDING.md](RECORDING.md)):
-
-```powershell
-npm run -s demo:narrated
-```
-
-Variant with a permanently failing number (shows retries running out, then the manager's failure email):
-
-```powershell
-npm run demo:failure
-```
-
-**Recording tips:** use Windows Terminal at a large font, and run `npm run demo` once beforehand so Docker images are downloaded. Narration idea: *"A lead comes in → they hear back on WhatsApp in seconds → the right agent is pinged → if nobody calls in 15 minutes, the manager knows → and every evening there's a summary."*
 
 ## Run it as a server
 
